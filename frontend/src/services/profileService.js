@@ -13,3 +13,7 @@ export function uploadAvatar(file) {
   form.append("file", file);
   return api.post("/profile/me/avatar", form).then(r => r.data);
 }
+
+export const getMyContractSubmissions     = (page = 1, perPage = 20, filters = {})         => api.get("/profile/me/contract-submissions", { params: { page, per_page: perPage, ...filters } }).then(r => r.data);
+export const getMyContractSubmissionDetail = (id)                                           => api.get(`/profile/me/contract-submissions/${id}`).then(r => r.data);
+export const getUserContractSubmissions   = (userId, page = 1, perPage = 20, filters = {}) => api.get(`/profile/${userId}/contract-submissions`, { params: { page, per_page: perPage, ...filters } }).then(r => r.data);

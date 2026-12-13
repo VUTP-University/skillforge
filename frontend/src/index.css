@@ -2198,3 +2198,275 @@
   .faq-volume-sub { display: none; }
   .faq-volume-title { font-size: 0.718rem; white-space: nowrap; }
 }
+
+/* ═══════════════════════════════════════════════════
+   ADMIN DASHBOARD — sectioned layout (v2.2.6)
+   ═══════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* ─── Shell: sidebar + content ─────────────────── */
+
+  .admin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-layout {
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+  }
+
+  /* Mobile: horizontal, scrollable tab strip */
+  .admin-nav {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-nav {
+      position: sticky;
+      top: 1.25rem;
+      flex-direction: column;
+      overflow: visible;
+      padding: 0.5rem;
+      border: 1px solid var(--color-border-2);
+      border-radius: 6px;
+      background: rgba(77, 255, 143, 0.02);
+    }
+  }
+
+  .admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-shrink: 0;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-text-tertiary);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .admin-nav-item:hover {
+    background: rgba(93, 255, 163, 0.05);
+    color: var(--color-text-secondary);
+  }
+
+  .admin-nav-item:focus-visible {
+    outline: 1px solid var(--color-green);
+    outline-offset: 1px;
+  }
+
+  .admin-nav-item.is-active {
+    background: var(--color-green-dim);
+    border-color: var(--color-green-border);
+    color: var(--color-green);
+    box-shadow: inset 2px 0 0 var(--color-green);
+  }
+
+  .admin-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .admin-nav-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .admin-nav-label {
+    font-family: var(--font-heading);
+    font-size: 0.757rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .admin-nav-hint {
+    display: none;
+    font-size: 0.653rem;
+    color: var(--color-text-faint);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-nav-hint { display: block; }
+  }
+
+  .admin-content { min-width: 0; }
+
+  .admin-content-head {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-crumb {
+    font-family: var(--font-heading);
+    font-size: 0.653rem;
+    letter-spacing: 0.08em;
+    color: var(--color-green-deep);
+  }
+
+  .admin-crumb::before { content: '~/'; }
+
+  .admin-content-title {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-top: 0.15rem;
+  }
+
+  /* ─── Overview KPI tiles ───────────────────────── */
+
+  .admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .admin-kpi {
+    --kpi: var(--color-green);
+    --kpi-border: var(--color-green-border);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-border-2);
+    border-bottom: 2px solid var(--kpi-border);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  }
+
+  .admin-kpi--blue { --kpi: var(--color-blue); --kpi-border: var(--color-blue-border); }
+  .admin-kpi--red  { --kpi: var(--color-red-bright); --kpi-border: var(--color-red-border); }
+
+  .admin-kpi:hover {
+    border-color: var(--kpi-border);
+    background: rgba(93, 255, 163, 0.03);
+  }
+
+  .admin-kpi:focus-visible { outline: 1px solid var(--kpi); outline-offset: 2px; }
+
+  .admin-kpi.is-alert { box-shadow: 0 0 0 1px var(--color-red-border), 0 0 18px var(--color-red-glow); }
+
+  .admin-kpi-label {
+    font-family: var(--font-heading);
+    font-size: 0.653rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+  }
+
+  .admin-kpi-value {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--kpi);
+  }
+
+  .admin-kpi-sub {
+    font-size: 0.672rem;
+    color: var(--color-text-faint);
+  }
+
+  .admin-kpi-go {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.95rem;
+    font-size: 0.85rem;
+    color: var(--color-text-faint);
+    transition: color 0.15s, transform 0.15s;
+  }
+
+  .admin-kpi:hover .admin-kpi-go { color: var(--kpi); transform: translateX(2px); }
+
+  /* ─── Overview activity feed ───────────────────── */
+
+  .admin-activity-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.1s;
+  }
+
+  .admin-activity-row:hover { background: rgba(255, 255, 255, 0.018); }
+
+  .admin-kind-tag {
+    flex-shrink: 0;
+    min-width: 4.9rem;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid;
+    border-radius: 3px;
+    font-family: var(--font-heading);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .admin-kind-tag--job      { color: var(--color-green); border-color: var(--color-green-border); background: var(--color-green-dim); }
+  .admin-kind-tag--contract { color: var(--color-blue);  border-color: var(--color-blue-border);  background: var(--color-blue-dim); }
+
+  /* ─── Segmented toggle (Jobs | Contracts) ──────── */
+
+  .admin-segmented {
+    display: inline-flex;
+    padding: 0.2rem;
+    gap: 0.2rem;
+    border: 1px solid var(--color-border-2);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .admin-segmented-btn {
+    padding: 0.4rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-tertiary);
+    font-family: var(--font-heading);
+    font-size: 0.705rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .admin-segmented-btn:hover { color: var(--color-text-secondary); }
+
+  .admin-segmented-btn.is-active {
+    background: var(--color-green-dim);
+    border-color: var(--color-green-border);
+    color: var(--color-green);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-kpi, .admin-kpi-go, .admin-nav-item { transition: none; }
+  }
+}

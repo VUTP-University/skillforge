@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { RANK_STYLE } from "../constants/ranks";
 import Avatar from "../components/Avatar";
 import Badge from "../components/Badge";
+import ContractSubmissionHistory from "../components/ContractSubmissionHistory";
+import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 import SectionDivider from "../components/SectionDivider";
+import { getAdminContractSubmission, getAdminSubmission } from "../services/userService";
 import {
   deleteAvatar,
+  getMyContractSubmissionDetail,
   getMyProfile,
   getMySubmissions,
   getProfile,
@@ -79,6 +83,9 @@ export default function ProfilePage() {
   const navigate                     = useNavigate();
 
   const isOwnProfile = !userId;
+  // Staff can open any user's submissions (code + results) via the admin API.
+  const isStaff      = currentUser?.role === "admin" || currentUser?.role === "moderator";
+  const canInspect   = isOwnProfile || isStaff;
 
   const [profile,  setProfile]  = useState(null);
   const [loading,  setLoading]  = useState(true);
@@ -117,9 +124,11 @@ export default function ProfilePage() {
     }, 350);
   }
 
-  // Submission detail modal (own profile only)
+  // Submission detail modal (own profile, or staff on any profile)
   const [subModal,        setSubModal]        = useState(null);
   const [subModalLoading, setSubModalLoading] = useState(false);
+
+  const closeSubModal = useCallback(() => { setSubModal(null); setSubModalLoading(false); }, []);
 
   // Stable key to detect which profile is being viewed
   const profileKey = isOwnProfile ? "me" : (userId ?? "me");
@@ -606,7 +615,7 @@ export default function ProfilePage() {
             })}
           </div>
 
-          {/* ── Submissions table (own: clickable + modal; public: read-only) ── */}
+          {/* ── Submissions table (own/staff: clickable + modal; public: read-only) ── */}
           <>
             {/* Header */}
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", paddingLeft: "0.25rem" }}>
@@ -614,7 +623,7 @@ export default function ProfilePage() {
                 {isOwnProfile ? "// submission_history" : "// job_submissions"}
                 {subs ? ` (${subs.total.toLocaleString()} run${subs.total !== 1 ? "s" : ""})` : ""}
               </p>
-              {!isOwnProfile && (
+              {!canInspect && (
                 <span style={{ fontSize: "0.692rem", color: "var(--color-text-faint)", flexShrink: 0, fontStyle: "italic" }}>
                   code hidden
                 </span>
@@ -758,7 +767,7 @@ export default function ProfilePage() {
                   </>
                 );
 
-                if (isOwnProfile) {
+                if (canInspect) {
                   return (
                     <button
                       key={s.id}
@@ -769,7 +778,7 @@ export default function ProfilePage() {
                         setSubModal({ id: s.id, job_title: s.job_title, language: s.language, difficulty: s.difficulty, all_passed: s.all_passed });
                         setSubModalLoading(true);
                         try {
-                          const detail = await getSubmissionDetail(s.id);
+                          const detail = isOwnProfile ? await getSubmissionDetail(s.id) : await getAdminSubmission(s.id);
                           setSubModal(detail);
                         } catch {
                           setSubModal(null);
@@ -807,6 +816,16 @@ export default function ProfilePage() {
             )}
           </>
         </div>
+
+      {/* ── Contract submission history ── */}
+      <div className="space-y-4">
+        <SectionDivider title="Contracts" />
+        <ContractSubmissionHistory
+          userId={isOwnProfile ? null : parseInt(userId, 10)}
+          isOwnProfile={isOwnProfile}
+          loadDetail={isOwnProfile ? getMyContractSubmissionDetail : isStaff ? getAdminContractSubmission : null}
+        />
+      </div>
 
       {/* ── Stack Trace Log ── */}
       {processChallenges.length > 0 ? (
@@ -1076,19 +1095,10 @@ export default function ProfilePage() {
 
       {/* ── Submission detail modal — floats as its own terminal window ── */}
       {(subModal || subModalLoading) && (
-        <div
-          style={{
-            position: "fixed", inset: 0, zIndex: 9000,
-            background: "rgba(0,0,0,0.75)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: "1rem",
-          }}
-          onClick={() => { setSubModal(null); setSubModalLoading(false); }}
-        >
+        <Modal onClose={closeSubModal} blur={0}>
           <div
             className="term-window"
             style={{ width: "100%", maxWidth: "780px", maxHeight: "90vh", display: "flex", flexDirection: "column" }}
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="term-bar">
               <span className="term-dot term-dot--red" />
@@ -1096,7 +1106,7 @@ export default function ProfilePage() {
               <span className="term-dot term-dot--green" />
               <span className="term-title">{subModal?.job_title ?? "loading…"}</span>
               <button
-                onClick={() => { setSubModal(null); setSubModalLoading(false); }}
+                onClick={closeSubModal}
                 style={{ background: "none", border: "none", color: "var(--color-text-tertiary)", cursor: "pointer", fontSize: "1rem", lineHeight: 1, padding: "0 0.2rem", flexShrink: 0 }}
                 onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-text)")}
                 onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-tertiary)")}
@@ -1195,7 +1205,7 @@ export default function ProfilePage() {
               </div>
             )}
           </div>
-        </div>
+        </Modal>
       )}
 
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Modal from "./Modal";
 import { getAdminSubmission, getAdminSubmissions } from "../services/userService";
 
 /* ── Constants ────────────────────────────────────────────────────────────── */
@@ -63,7 +64,7 @@ function Pagination({ page, totalPages, onChange }) {
 
 /* ── Solution modal ───────────────────────────────────────────────────────── */
 
-function SolutionModal({ submissionId, onClose }) {
+export function SolutionModal({ submissionId, onClose }) {
   const [detail, setDetail]   = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
@@ -81,19 +82,10 @@ function SolutionModal({ submissionId, onClose }) {
   const lang = detail?.language;
 
   return (
-    <div
-      style={{
-        position: "fixed", inset: 0, zIndex: 9000,
-        background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        padding: "1rem",
-      }}
-      onClick={onClose}
-    >
+    <Modal onClose={onClose}>
       <div
         className="glass-card"
         style={{ width: "100%", maxWidth: "820px", maxHeight: "92vh", overflow: "hidden", display: "flex", flexDirection: "column", padding: 0 }}
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div style={{ padding: "1rem 1.4rem 0.9rem", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -213,7 +205,7 @@ function SolutionModal({ submissionId, onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -264,7 +256,7 @@ export default function AdminSubmissionsTable() {
       {/* Section header + filters */}
       <div className="flex items-center justify-between gap-4 flex-wrap mb-4">
         <div className="section-divider" style={{ flex: 1, minWidth: "200px", marginBottom: 0 }}>
-          <h2>All Submissions</h2>
+          <h2>Job Submissions</h2>
         </div>
         <p className="text-dim text-xs" style={{ flexShrink: 0 }}>
           {total.toLocaleString()} run{total !== 1 ? "s" : ""}
