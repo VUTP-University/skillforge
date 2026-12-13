@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import AdminSubmissionsTable from "../components/AdminSubmissionsTable";
+import SubmissionsSection from "../components/admin/SubmissionsSection";
 import { getAdminUsers } from "../services/userService";
 import { getReports, updateReport } from "../services/reportService";
 
@@ -28,6 +28,7 @@ function ReportStatusBadge({ status }) {
 export default function ModeratorDashboard() {
   const { user }  = useAuth();
   const navigate  = useNavigate();
+  const [subsKind, setSubsKind] = useState("jobs");
 
   const [reports,     setReports]     = useState([]);
   const [rLoading,    setRLoading]    = useState(true);
@@ -248,10 +249,8 @@ export default function ModeratorDashboard() {
         )}
       </div>
 
-      {/* Submissions */}
-      <div>
-        <AdminSubmissionsTable />
-      </div>
+      {/* Submissions — jobs + contracts */}
+      <SubmissionsSection kind={subsKind} onKindChange={setSubsKind} />
 
     </div>
   );

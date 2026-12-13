@@ -6,6 +6,13 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from app import db
 from app.achievements import check_achievements
+from app.contract_submissions import (
+    build_contract_submission_query,
+    contract_submission_detail,
+    contract_submission_summary,
+    get_contract_submission_row,
+    paginate,
+)
 from app.models import (
     Achievement,
     AchievementCategory,
@@ -258,6 +265,47 @@ def get_user_submissions(user_id):
     all_passed = request.args.get("all_passed", None)
     items, total, pages = _build_submission_page(user_id, page, per_page, search, language, all_passed)
     return jsonify({"items": items, "total": total, "page": page, "pages": pages, "per_page": per_page})
+
+
+# ── Contract submissions (paginated list + detail) ───────────────────────────
+
+def _contract_submission_list(user_id):
+    page       = max(1, request.args.get("page", 1, type=int))
+    per_page   = min(50, max(5, request.args.get("per_page", 20, type=int)))
+    search     = (request.args.get("search") or "").strip()
+    all_passed = request.args.get("all_passed", None)
+    query = build_contract_submission_query(user_id=user_id, search=search, all_passed=all_passed)
+    rows, total, pages = paginate(query, page, per_page)
+    return jsonify({
+        "items":    [contract_submission_summary(s, c, u) for s, c, u in rows],
+        "total":    total,
+        "page":     page,
+        "pages":    pages,
+        "per_page": per_page,
+    })
+
+
+@profile_bp.route("/profile/me/contract-submissions", methods=["GET"])
+@jwt_required()
+def get_my_contract_submissions():
+    """Own paginated contract submissions — code/results via the detail endpoint."""
+    return _contract_submission_list(int(get_jwt_identity()))
+
+
+@profile_bp.route("/profile/me/contract-submissions/<int:submission_id>", methods=["GET"])
+@jwt_required()
+def get_my_contract_submission_detail(submission_id):
+    """Full detail including code — only accessible by the owning user."""
+    user_id = int(get_jwt_identity())
+    s, c, u = get_contract_submission_row(submission_id, user_id=user_id)
+    return jsonify(contract_submission_detail(s, c, u))
+
+
+@profile_bp.route("/profile/<int:user_id>/contract-submissions", methods=["GET"])
+def get_user_contract_submissions(user_id):
+    """Public paginated contract submissions for any profile — metadata only, never code or results."""
+    db.get_or_404(User, user_id)
+    return _contract_submission_list(user_id)
 
 
 # ── Update email ──────────────────────────────────────────────────────────────
